@@ -3,9 +3,9 @@
 ## Product intent & audience
 
 - E-commerce storefront (clothing/shoes shop) built with Vite + React + Tailwind + lucide-react.
-- Fully database-backed via Supabase; no mock/dummy data layers in use (a dummyjson helper exists but is dead code).
+- Fully database-backed via Supabase (project: gaxkksakfuaobfgovazl); no mock/dummy data layers in use.
 - Targets end-user shoppers browsing categories/products, plus an admin dashboard for catalog management.
-- Prices displayed in KES (Kenyan Shillings) — audience likely Kenyan market.
+- Prices displayed in KES — audience likely Kenyan market.
 
 ## Brand personality & voice
 
@@ -15,18 +15,19 @@
 
 - Product photos are real external image URLs (not placeholders).
 - Key surfaces: home page, shop page with category filters, product detail pages, admin dashboard.
-- Empty states exist (e.g., "No categories yet") — empty DB can render as a blank-looking store; keep seed data present.
+- Empty/paused DB states can render as a blank-looking store; keep seed data present and handle connectivity failures gracefully.
 
 ## Decisions, constraints & rationale
 
-- Data model: 4 main categories (Men, Women, Kids, Shoes) with sub-categories (6 total, e.g., Men's Clothes, Women's Shoes, Kids' Sneakers); 22 products; 22 size/color variants for shirts, sneakers, heels.
+- Data model: 4 main categories (Men, Women, Kids, Shoes) with sub-categories (10 total); 22 products; 22 size/color variants; 0 orders.
 - Products include photos, descriptions, prices (KES), ratings, tags, and sale prices on select items.
-- Supabase client may fall back to hardcoded values when env vars are missing; migrations/policies/grants verified healthy.
-- Root-cause lesson: "connection failure" symptoms were actually an empty database — verify data presence before assuming connectivity issues.
-- App relies on `.env`-style Supabase env vars when available; no `.env` file existed at seed time.
+- Supabase publishable key now lives in environment configuration as the single source of truth; hardcoded fallback key was removed — missing key yields a clear error instead of silent failure.
+- Root-cause history: "connection failure" symptoms were (1) an empty database, then (2) a paused Supabase free-tier project. Supabase pauses projects after ~1 week of inactivity; restoring from the dashboard recovers everything with no data loss.
+- RLS/security audit: admin actions (add/edit/delete products) are currently unprotected — any visitor could modify the catalog. Flagged to user; to be locked down before launch.
 
 ## Open questions & assumptions
 
-- Assumed catalog content (categories, product names, pricing) was acceptable as seeded defaults; user may want their own inventory.
-- Whether admin dashboard auth/roles are configured is unverified.
-- Whether Supabase env vars should be formally set in the deployment environment remains open.
+- Assumed catalog content was acceptable as seeded defaults; user may want their own inventory.
+- Admin dashboard auth/roles are not yet configured — tied to the unprotected admin-actions finding.
+- Deployment environment should ensure the Supabase publishable key env var is set; unverified whether user has done this.
+- Whether user wants help hardening RLS policies before launch remains open.
